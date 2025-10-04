@@ -1,0 +1,626 @@
+{
+	"info": {
+		"_postman_id": "fuel-api-collection",
+		"name": "Fuel API - Preços de Combustíveis",
+		"description": "Coleção de testes para a API de Preços de Combustíveis",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Autenticação",
+			"item": [
+				{
+					"name": "Registrar Usuário",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"username\": \"usuario_teste\",\n    \"email\": \"usuario@teste.com\",\n    \"password\": \"senha123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "register"]
+						}
+					}
+				},
+				{
+					"name": "Login",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/x-www-form-urlencoded"
+							}
+						],
+						"body": {
+							"mode": "urlencoded",
+							"urlencoded": [
+								{
+									"key": "username",
+									"value": "usuario_teste"
+								},
+								{
+									"key": "password",
+									"value": "senha123"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/token",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "token"]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"if (pm.response.code === 200) {",
+									"    const response = pm.response.json();",
+									"    pm.environment.set('access_token', response.access_token);",
+									"}"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Obter Usuário Atual",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/auth/me",
+							"host": ["{{base_url}}"],
+							"path": ["auth", "me"]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Postos de Gasolina",
+			"item": [
+				{
+					"name": "Listar Postos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/gas-stations/?skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", ""],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Postos por Cidade",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/gas-stations/?city=SOBRAL&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", ""],
+							"query": [
+								{
+									"key": "city",
+									"value": "SOBRAL"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Postos por Estado",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/gas-stations/?state=CE&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", ""],
+							"query": [
+								{
+									"key": "state",
+									"value": "CE"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obter Posto por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/gas-stations/1",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obter Posto por CNPJ",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/gas-stations/cnpj/08.775.979/0002-62",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", "cnpj", "08.775.979/0002-62"]
+						}
+					}
+				},
+				{
+					"name": "Criar Posto (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"cnpj\": \"12.345.678/0001-90\",\n    \"name\": \"Posto Teste\",\n    \"street\": \"Rua Teste\",\n    \"number\": \"123\",\n    \"neighborhood\": \"Centro\",\n    \"zip_code\": \"12345-000\",\n    \"region\": \"SE\",\n    \"state\": \"SP\",\n    \"city\": \"São Paulo\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/gas-stations/",
+							"host": ["{{base_url}}"],
+							"path": ["gas-stations", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Produtos",
+			"item": [
+				{
+					"name": "Listar Produtos",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/products/?skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["products", ""],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obter Produto por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/products/1",
+							"host": ["{{base_url}}"],
+							"path": ["products", "1"]
+						}
+					}
+				},
+				{
+					"name": "Obter Produto por Nome",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/products/name/GASOLINA",
+							"host": ["{{base_url}}"],
+							"path": ["products", "name", "GASOLINA"]
+						}
+					}
+				},
+				{
+					"name": "Criar Produto (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"GASOLINA PREMIUM\",\n    \"unit_of_measure\": \"R$ / litro\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/products/",
+							"host": ["{{base_url}}"],
+							"path": ["products", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Preços de Combustíveis",
+			"item": [
+				{
+					"name": "Listar Preços",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Preços por Posto",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?gas_station_id=1&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "gas_station_id",
+									"value": "1"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Preços por Produto",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?product_id=1&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "product_id",
+									"value": "1"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Preços por Cidade",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?city=SOBRAL&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "city",
+									"value": "SOBRAL"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Preços por Estado",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?state=CE&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "state",
+									"value": "CE"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Listar Preços por Período",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/?start_date=2025-01-01&end_date=2025-01-31&skip=0&limit=10",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""],
+							"query": [
+								{
+									"key": "start_date",
+									"value": "2025-01-01"
+								},
+								{
+									"key": "end_date",
+									"value": "2025-01-31"
+								},
+								{
+									"key": "skip",
+									"value": "0"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					}
+				},
+				{
+					"name": "Obter Preço por ID",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/1",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", "1"]
+						}
+					}
+				},
+				{
+					"name": "Criar Preço (Admin)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{access_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"gas_station_id\": 1,\n    \"product_id\": 1,\n    \"collection_date\": \"2025-01-15\",\n    \"sale_price\": 6.50,\n    \"purchase_price\": 6.00,\n    \"brand\": \"TESTE\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/fuel-prices/",
+							"host": ["{{base_url}}"],
+							"path": ["fuel-prices", ""]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{base_url}}/health",
+							"host": ["{{base_url}}"],
+							"path": ["health"]
+						}
+					}
+				},
+				{
+					"name": "Root",
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{base_url}}/",
+							"host": ["{{base_url}}"],
+							"path": [""]
+						}
+					}
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8000"
+		}
+	]
+}

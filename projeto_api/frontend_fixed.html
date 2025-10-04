@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API de Preços de Combustíveis - Frontend</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .status-bar {
+            background: #27ae60;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .status-bar.error {
+            background: #e74c3c;
+        }
+
+        .status-bar.warning {
+            background: #f39c12;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+        }
+
+        .section h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            border-left: 5px solid #3498db;
+        }
+
+        .stat-card h3 {
+            color: #2c3e50;
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #7f8c8d;
+            font-weight: bold;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .data-table th {
+            background: #34495e;
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .data-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #2980b9;
+        }
+
+        .btn.success {
+            background: #27ae60;
+        }
+
+        .btn.success:hover {
+            background: #229954;
+        }
+
+        .btn.danger {
+            background: #e74c3c;
+        }
+
+        .btn.danger:hover {
+            background: #c0392b;
+        }
+
+        .btn.warning {
+            background: #f39c12;
+        }
+
+        .btn.warning:hover {
+            background: #e67e22;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #f5c6cb;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #c3e6cb;
+        }
+
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            border: 1px solid #ffeaa7;
+        }
+
+        .filters {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .filters input, .filters select {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .filters button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+
+        .filters button:hover {
+            background: #229954;
+        }
+
+        .login-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-width: 400px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .footer {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .connection-status {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #e74c3c;
+        }
+
+        .status-indicator.connected {
+            background: #27ae60;
+        }
+
+        .retry-section {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚗 API de Preços de Combustíveis</h1>
+            <p>Demonstração do Frontend - Consumindo a API REST</p>
+        </div>
+
+        <div id="status-bar" class="status-bar">
+            🔄 Conectando à API...
+        </div>
+
+        <div class="content">
+            <!-- Connection Status -->
+            <div class="connection-status">
+                <div id="status-indicator" class="status-indicator"></div>
+                <span id="connection-text">Verificando conexão...</span>
+            </div>
+
+            <!-- Retry Section -->
+            <div id="retry-section" class="retry-section hidden">
+                <h3>🔧 Problema de Conexão</h3>
+                <p>Não foi possível conectar com a API. Verifique se o servidor está rodando.</p>
+                <button class="btn warning" onclick="retryConnection()">🔄 Tentar Novamente</button>
+                <button class="btn" onclick="showInstructions()">📋 Ver Instruções</button>
+            </div>
+
+            <!-- Login Section -->
+            <div id="login-section" class="section">
+                <h2>🔐 Autenticação</h2>
+                <div class="login-form">
+                    <input type="text" id="username" placeholder="Usuário" value="admin">
+                    <input type="password" id="password" placeholder="Senha" value="admin123">
+                    <button class="btn success" onclick="login()">Fazer Login</button>
+                </div>
+                <div id="login-message"></div>
+            </div>
+
+            <!-- Stats Section -->
+            <div id="stats-section" class="section hidden">
+                <h2>📊 Estatísticas</h2>
+                <div class="stats">
+                    <div class="stat-card">
+                        <h3 id="postos-count">-</h3>
+                        <p>Postos de Gasolina</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="produtos-count">-</h3>
+                        <p>Produtos</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="precos-count">-</h3>
+                        <p>Preços Cadastrados</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3 id="api-status">-</h3>
+                        <p>Status da API</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters Section -->
+            <div class="section">
+                <h2>🔍 Filtros</h2>
+                <div class="filters">
+                    <input type="text" id="city-filter" placeholder="Filtrar por cidade">
+                    <input type="text" id="state-filter" placeholder="Filtrar por estado">
+                    <button onclick="applyFilters()">Aplicar Filtros</button>
+                    <button onclick="clearFilters()">Limpar Filtros</button>
+                </div>
+            </div>
+
+            <!-- Gas Stations Section -->
+            <div class="section">
+                <h2>⛽ Postos de Gasolina</h2>
+                <button class="btn" onclick="loadGasStations()">🔄 Atualizar Postos</button>
+                <div id="gas-stations-loading" class="loading hidden">Carregando postos...</div>
+                <div id="gas-stations-error" class="error hidden"></div>
+                <table id="gas-stations-table" class="data-table hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>CNPJ</th>
+                            <th>Endereço</th>
+                            <th>Cidade/Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gas-stations-tbody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Products Section -->
+            <div class="section">
+                <h2>🛢️ Produtos</h2>
+                <button class="btn" onclick="loadProducts()">🔄 Atualizar Produtos</button>
+                <div id="products-loading" class="loading hidden">Carregando produtos...</div>
+                <div id="products-error" class="error hidden"></div>
+                <table id="products-table" class="data-table hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Unidade de Medida</th>
+                        </tr>
+                    </thead>
+                    <tbody id="products-tbody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Fuel Prices Section -->
+            <div class="section">
+                <h2>💰 Preços de Combustíveis</h2>
+                <button class="btn" onclick="loadFuelPrices()">🔄 Atualizar Preços</button>
+                <div id="fuel-prices-loading" class="loading hidden">Carregando preços...</div>
+                <div id="fuel-prices-error" class="error hidden"></div>
+                <table id="fuel-prices-table" class="data-table hidden">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Posto</th>
+                            <th>Produto</th>
+                            <th>Data</th>
+                            <th>Preço Venda</th>
+                            <th>Preço Compra</th>
+                            <th>Bandeira</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fuel-prices-tbody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>🚀 API de Preços de Combustíveis - Frontend Demo</p>
+            <p>Desenvolvido com HTML, CSS e JavaScript puro</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = null;
+        let connectionRetries = 0;
+        const MAX_RETRIES = 3;
+
+        // Função para verificar conexão
+        async function checkConnection() {
+            try {
+                const response = await fetch(`${API_BASE}/health`, {
+                    method: 'GET',
+                    timeout: 5000
+                });
+                
+                if (response.ok) {
+                    updateConnectionStatus(true, 'Conectado');
+                    return true;
+                } else {
+                    updateConnectionStatus(false, 'Erro na API');
+                    return false;
+                }
+            } catch (error) {
+                updateConnectionStatus(false, 'Sem conexão');
+                return false;
+            }
+        }
+
+        // Função para atualizar status de conexão
+        function updateConnectionStatus(connected, message) {
+            const indicator = document.getElementById('status-indicator');
+            const text = document.getElementById('connection-text');
+            const retrySection = document.getElementById('retry-section');
+            
+            if (connected) {
+                indicator.classList.add('connected');
+                text.textContent = message;
+                retrySection.classList.add('hidden');
+            } else {
+                indicator.classList.remove('connected');
+                text.textContent = message;
+                if (connectionRetries >= MAX_RETRIES) {
+                    retrySection.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Função para tentar reconectar
+        async function retryConnection() {
+            connectionRetries++;
+            updateConnectionStatus(false, 'Tentando reconectar...');
+            
+            const connected = await checkConnection();
+            if (connected) {
+                connectionRetries = 0;
+                loadAllData();
+            } else if (connectionRetries < MAX_RETRIES) {
+                setTimeout(retryConnection, 2000);
+            }
+        }
+
+        // Função para mostrar instruções
+        function showInstructions() {
+            alert(`Para resolver o problema de conexão:
+
+1. Certifique-se de que a API está rodando:
+   python run_api.py
+
+2. Verifique se a porta 8000 está livre:
+   netstat -an | findstr :8000
+
+3. Se necessário, execute o script de correção:
+   python fix_connection.py
+
+4. Aguarde alguns segundos e recarregue a página
+
+URLs esperadas:
+- API: http://localhost:8000
+- Frontend: http://localhost:3000/frontend.html`);
+        }
+
+        // Função para fazer requisições à API com retry
+        async function apiRequest(endpoint, options = {}) {
+            try {
+                const url = `${API_BASE}${endpoint}`;
+                const config = {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        ...options.headers
+                    },
+                    ...options
+                };
+
+                const response = await fetch(url, config);
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                return data;
+            } catch (error) {
+                console.error('API Error:', error);
+                
+                // Tentar reconectar se houver erro de conexão
+                if (error.name === 'TypeError' || error.message.includes('Failed to fetch')) {
+                    await retryConnection();
+                }
+                
+                throw error;
+            }
+        }
+
+        // Função de login
+        async function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const messageDiv = document.getElementById('login-message');
+
+            try {
+                const data = await apiRequest('/auth/token', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                authToken = data.access_token;
+                messageDiv.innerHTML = '<div class="success">✅ Login realizado com sucesso!</div>';
+                
+                // Mostrar seção de estatísticas
+                document.getElementById('stats-section').classList.remove('hidden');
+                
+                // Carregar dados iniciais
+                loadAllData();
+                
+            } catch (error) {
+                messageDiv.innerHTML = `<div class="error">❌ Erro no login: ${error.message}</div>`;
+            }
+        }
+
+        // Função para carregar todos os dados
+        async function loadAllData() {
+            if (!(await checkConnection())) {
+                return;
+            }
+            
+            await Promise.all([
+                checkAPIStatus(),
+                loadGasStations(),
+                loadProducts(),
+                loadFuelPrices()
+            ]);
+        }
+
+        // Verificar status da API
+        async function checkAPIStatus() {
+            try {
+                const data = await apiRequest('/health');
+                document.getElementById('api-status').textContent = '✅ Online';
+                document.getElementById('status-bar').textContent = '✅ API Conectada e Funcionando';
+                document.getElementById('status-bar').classList.remove('error', 'warning');
+            } catch (error) {
+                document.getElementById('api-status').textContent = '❌ Offline';
+                document.getElementById('status-bar').textContent = '❌ Erro de Conexão com a API';
+                document.getElementById('status-bar').classList.add('error');
+            }
+        }
+
+        // Carregar postos de gasolina
+        async function loadGasStations() {
+            const loadingDiv = document.getElementById('gas-stations-loading');
+            const errorDiv = document.getElementById('gas-stations-error');
+            const table = document.getElementById('gas-stations-table');
+            const tbody = document.getElementById('gas-stations-tbody');
+
+            loadingDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            table.classList.add('hidden');
+
+            try {
+                const data = await apiRequest('/gas-stations');
+                
+                tbody.innerHTML = '';
+                data.data.forEach(posto => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${posto.id}</td>
+                        <td>${posto.name}</td>
+                        <td>${posto.cnpj}</td>
+                        <td>${posto.street}, ${posto.number || 'S/N'}</td>
+                        <td>${posto.city}/${posto.state}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                document.getElementById('postos-count').textContent = data.count;
+                loadingDiv.classList.add('hidden');
+                table.classList.remove('hidden');
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                errorDiv.textContent = `Erro ao carregar postos: ${error.message}`;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        // Carregar produtos
+        async function loadProducts() {
+            const loadingDiv = document.getElementById('products-loading');
+            const errorDiv = document.getElementById('products-error');
+            const table = document.getElementById('products-table');
+            const tbody = document.getElementById('products-tbody');
+
+            loadingDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            table.classList.add('hidden');
+
+            try {
+                const data = await apiRequest('/products');
+                
+                tbody.innerHTML = '';
+                data.data.forEach(produto => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${produto.id}</td>
+                        <td>${produto.name}</td>
+                        <td>${produto.unit_of_measure}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                document.getElementById('produtos-count').textContent = data.count;
+                loadingDiv.classList.add('hidden');
+                table.classList.remove('hidden');
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                errorDiv.textContent = `Erro ao carregar produtos: ${error.message}`;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        // Carregar preços de combustíveis
+        async function loadFuelPrices() {
+            const loadingDiv = document.getElementById('fuel-prices-loading');
+            const errorDiv = document.getElementById('fuel-prices-error');
+            const table = document.getElementById('fuel-prices-table');
+            const tbody = document.getElementById('fuel-prices-tbody');
+
+            loadingDiv.classList.remove('hidden');
+            errorDiv.classList.add('hidden');
+            table.classList.add('hidden');
+
+            try {
+                const data = await apiRequest('/fuel-prices');
+                
+                tbody.innerHTML = '';
+                data.data.forEach(preco => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${preco.id}</td>
+                        <td>${preco.gas_station_name}</td>
+                        <td>${preco.product_name}</td>
+                        <td>${preco.collection_date}</td>
+                        <td>R$ ${preco.sale_price.toFixed(2)}</td>
+                        <td>${preco.purchase_price ? 'R$ ' + preco.purchase_price.toFixed(2) : '-'}</td>
+                        <td>${preco.brand || '-'}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+
+                document.getElementById('precos-count').textContent = data.count;
+                loadingDiv.classList.add('hidden');
+                table.classList.remove('hidden');
+
+            } catch (error) {
+                loadingDiv.classList.add('hidden');
+                errorDiv.textContent = `Erro ao carregar preços: ${error.message}`;
+                errorDiv.classList.remove('hidden');
+            }
+        }
+
+        // Aplicar filtros
+        async function applyFilters() {
+            const city = document.getElementById('city-filter').value;
+            const state = document.getElementById('state-filter').value;
+            
+            let endpoint = '/gas-stations?';
+            if (city) endpoint += `city=${encodeURIComponent(city)}&`;
+            if (state) endpoint += `state=${encodeURIComponent(state)}&`;
+            
+            try {
+                const data = await apiRequest(endpoint);
+                // Atualizar tabela com dados filtrados
+                const tbody = document.getElementById('gas-stations-tbody');
+                tbody.innerHTML = '';
+                data.data.forEach(posto => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${posto.id}</td>
+                        <td>${posto.name}</td>
+                        <td>${posto.cnpj}</td>
+                        <td>${posto.street}, ${posto.number || 'S/N'}</td>
+                        <td>${posto.city}/${posto.state}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            } catch (error) {
+                alert(`Erro ao aplicar filtros: ${error.message}`);
+            }
+        }
+
+        // Limpar filtros
+        function clearFilters() {
+            document.getElementById('city-filter').value = '';
+            document.getElementById('state-filter').value = '';
+            loadGasStations();
+        }
+
+        // Inicializar página
+        window.onload = async function() {
+            await checkConnection();
+            if (connectionRetries < MAX_RETRIES) {
+                await loadAllData();
+            }
+        };
+    </script>
+</body>
+</html>
